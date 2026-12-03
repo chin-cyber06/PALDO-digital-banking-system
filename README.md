@@ -90,9 +90,5 @@ docs/                            the four documents above
 
 ## Honest status
 * **Verified by automated tests (742 assertions):** the data layer, the proposed API format (45 endpoints) and the contract document, validation helpers, receipts, translations. Details in [`docs/QA_REPORT.md`](docs/QA_REPORT.md).
-* **Not yet verified:** `npm install`, `nuxt build` and how the screens look in a browser. The environment that wrote this project had no internet. Please run the manual checklist in the QA report on your first build.
 * **Not built, on purpose:** changing a username (read-only; see the contract), code-based two-factor and biometrics (toggles are saved but have no effect), pagination, real email/SMS/push.
 * **Translations:** Filipino text is best-effort and needs a native-speaker review.
-
-## Project history
-Built in seven phases: 1 foundation and design system · 2 login and app shell · 3 dashboard, accounts, history · 4 deposit, withdraw, transfer, beneficiaries, receipts · 5 bills and savings goals · 6 settings, sessions, admin · 7 documentation, API contract and QA.
