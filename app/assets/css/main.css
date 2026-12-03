@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css";
+@import "./brand.css";
+@import "./components.css";
+@import "./layout.css";
+@import "./shell.css";
+@import "./auth.css";
+@import "./states.css";
+@import "./dashboard.css";
+@import "./transactions.css";
+@import "./accounts.css";
+@import "./movements.css";
+@import "./bills-goals.css";
+@import "./settings.css";
+@import "./admin.css";

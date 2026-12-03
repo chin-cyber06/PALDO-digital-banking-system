@@ -1,0 +1,6 @@
+[
+  { "id": "category-electricity", "name": "Electricity", "icon": "⚡" },
+  { "id": "category-water", "name": "Water", "icon": "◉" },
+  { "id": "category-internet", "name": "Internet", "icon": "⌁" },
+  { "id": "category-mobile", "name": "Mobile Load", "icon": "▣" }
+]

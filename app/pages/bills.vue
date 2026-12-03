@@ -1,0 +1,3 @@
+<template>
+  <BillsFlow />
+</template>

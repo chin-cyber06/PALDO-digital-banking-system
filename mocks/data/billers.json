@@ -1,0 +1,7 @@
+[
+  { "id": "biller-metro", "categoryId": "category-electricity", "name": "Metro Power & Light", "referenceLabel": "10-digit account number", "referencePattern": "^\\d{10}$", "minAmount": 10000, "maxAmount": 5000000, "status": "active" },
+  { "id": "biller-aquaflow", "categoryId": "category-water", "name": "AquaFlow Water District", "referenceLabel": "8–12 digit service ID", "referencePattern": "^\\d{8,12}$", "minAmount": 5000, "maxAmount": 2000000, "status": "active" },
+  { "id": "biller-fiberlink", "categoryId": "category-internet", "name": "FiberLink Home", "referenceLabel": "8–12 character subscriber number", "referencePattern": "^[A-Za-z0-9]{8,12}$", "minAmount": 50000, "maxAmount": 1000000, "status": "active" },
+  { "id": "biller-telego", "categoryId": "category-mobile", "name": "TeleGo Mobile", "referenceLabel": "11-digit mobile number", "referencePattern": "^09\\d{9}$", "minAmount": 1000, "maxAmount": 500000, "status": "active" },
+  { "id": "biller-quickload", "categoryId": "category-mobile", "name": "QuickLoad", "referenceLabel": "11-digit mobile number", "referencePattern": "^09\\d{9}$", "minAmount": 1000, "maxAmount": 200000, "status": "inactive" }
+]

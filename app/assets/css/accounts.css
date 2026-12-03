@@ -1,0 +1,33 @@
+/* Accounts page: detail card, tabs, open-account sheet */
+.account-detail-card { margin-top: 18px; padding: 24px; }
+.account-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.account-detail-head small { font-size: 9px; color: var(--muted); letter-spacing: 1px; }
+.account-detail-head h2 { margin: 5px 0; font-size: 28px; }
+.account-detail-head span { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+.account-detail-actions { display: flex; gap: 8px; margin-top: 18px; }
+.account-detail-tabs { display: flex; gap: 5px; margin: 22px 0 10px; padding: 4px; border-radius: 13px; background: var(--bg); border: 1px solid var(--border); }
+.account-detail-tabs button { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: capitalize; }
+.account-detail-tabs button.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow); }
+.account-lock-state { display: flex; align-items: flex-start; gap: 12px; margin-top: 18px; padding: 15px; border-radius: 14px; background: var(--soft); color: var(--primary); }
+.account-lock-state > span { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--surface); }
+.account-lock-state p { margin: 4px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.account-tab-list .transaction-row { padding-inline: 8px; }
+.linked-goals { display: grid; }
+.linked-goals > div { display: grid; grid-template-columns: 38px 1fr; gap: 11px; align-items: center; padding: 12px 2px; border-bottom: 1px solid var(--border); }
+.linked-goals > div > span { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--soft); color: var(--primary); }
+.linked-goals > div > div { display: grid; gap: 3px; }
+.linked-goals small { font-size: 10px; color: var(--muted); }
+
+.more-sheet { width: min(100%, 560px); max-height: 85vh; overflow: auto; background: var(--surface); border-radius: 26px 26px 0 0; padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); animation: sheet .32s ease-out; }
+.more-sheet:focus { outline: none; }
+.sheet-handle { width: 42px; height: 4px; border-radius: 9px; background: var(--border); margin: 0 auto 12px; }
+.more-sheet > p { color: var(--muted); font-size: 12px; }
+.sheet-option { width: 100%; min-height: 64px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); display: flex; align-items: center; gap: 13px; text-align: left; padding: 8px 2px; }
+.sheet-option > b { margin-left: auto; }
+.sheet-option:disabled { opacity: .5; }
+
+@media (max-width: 700px) {
+  .account-detail-card { padding: 18px; }
+  .account-detail-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .account-detail-actions .btn:first-child { grid-column: 1 / -1; }
+}

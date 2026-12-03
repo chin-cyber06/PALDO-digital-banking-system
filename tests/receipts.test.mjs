@@ -1,0 +1,26 @@
+import assert from "node:assert/strict"
+// Run with: npm run test:logic (needs only Node; no install step)
+const ROOT = process.env.PALDO_TEST_ROOT
+if (!ROOT) throw new Error("Run this through `npm run test:logic` (it sets PALDO_TEST_ROOT).")
+const { receiptFromTransaction, receiptText, receiptFilename } = await import(`${ROOT}/app/utils/receipt.js`)
+const tx = { id: "t", reference: "PLD-20261128-0025", description: "Juan Dela Cruz", type: "transfer", direction: "debit", amount: 120000, fee: 1500, balanceAfter: 99, status: "completed", createdAt: "2026-11-28T08:00:00.000Z", updatedAt: "x", accountId: "a", detail: { recipientName: "Juan Dela Cruz", recipientAccount: "5021783400019843", recipientBank: "BPI", note: "Shared" } }
+const r = receiptFromTransaction(tx, { accountText: "Savings • 1234" })
+assert.equal(r.title, "Transfer complete"); assert.equal(r.success, true)
+assert.deepEqual(r.lines.map(l => l[0]).slice(0, 4), ["From account", "Recipient", "Recipient account", "Note"])
+assert.equal(r.lines.find(l => l[0] === "Total debited")[1], "₱1,215.00")
+assert.equal(r.lines.find(l => l[0] === "Recipient account")[1], "BPI •••• 9843")
+const text = receiptText(r, { simulated: true })
+assert.ok(text.includes("PLD-20261128-0025") && text.includes("Simulated transaction"))
+assert.ok(!/balance/i.test(text) && !text.includes("5021783400019843"))
+assert.ok(!receiptText(r).includes("Simulated"))
+assert.equal(receiptFilename(r), "paldo-receipt-PLD-20261128-0025.png")
+const failed = receiptFromTransaction({ ...tx, status: "failed" })
+assert.equal(failed.title, "Transfer unsuccessful"); assert.ok(!failed.lines.some(l => l[0] === "Total debited"))
+const dep = receiptFromTransaction({ ...tx, type: "deposit", fee: 0, detail: undefined, description: "Allowance" })
+assert.equal(dep.lines[0][0], "To account"); assert.deepEqual(dep.lines[1], ["Description", "Allowance"])
+// Phase 5: bill + goal receipts
+const bill = receiptFromTransaction({ ...tx, type: "bill_payment", fee: 0, description: "Metro Power & Light", detail: { biller: "Metro Power & Light", billCategory: "Electricity", accountReference: "8234500123" } })
+assert.equal(bill.title, "Bill payment complete"); assert.deepEqual(bill.lines.slice(0, 3), [["From account", "Account"], ["Biller", "Metro Power & Light"], ["Account reference", "8234500123"]])
+const goal = receiptFromTransaction({ ...tx, type: "goal_contribution", fee: 0, description: "Laptop Fund", detail: { goalName: "Laptop Fund", goalId: "g" } })
+assert.equal(goal.title, "Goal contribution complete"); assert.deepEqual(goal.lines[1], ["Goal", "Laptop Fund"])
+console.log("RECEIPT TESTS PASSED")

@@ -1,0 +1,6 @@
+[
+  { "id": "beneficiary-0", "name": "Maria Reyes", "nickname": "Mama", "bankName": "PALDO", "accountNumber": "1024783456001234", "accountId": "acc-maria" },
+  { "id": "beneficiary-1", "name": "Juan Dela Cruz", "nickname": "Roommate", "bankName": "BPI", "accountNumber": "5021783400019843" },
+  { "id": "beneficiary-2", "name": "Ana Lim", "nickname": "Tuition", "bankName": "Metrobank", "accountNumber": "3098945600234567" },
+  { "id": "beneficiary-3", "name": "Carlo Tan", "nickname": "Bestfriend", "bankName": "UnionBank", "accountNumber": "8976123400098756" }
+]

@@ -1,0 +1,5 @@
+[
+  { "id": "goal-laptop", "name": "Laptop Fund", "accountId": "acc-savings", "targetAmount": 4000000, "targetDate": "2027-06-30", "iconColor": "red", "status": "active" },
+  { "id": "goal-emergency", "name": "Emergency Fund", "accountId": "acc-savings", "targetAmount": 2000000, "targetDate": "2027-12-31", "iconColor": "rose", "status": "active" },
+  { "id": "goal-trip", "name": "Birthday Trip", "accountId": "acc-savings", "targetAmount": 800000, "targetDate": "2027-03-15", "iconColor": "gold", "status": "active" }
+]
