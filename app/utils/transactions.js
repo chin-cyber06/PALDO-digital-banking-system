@@ -7,6 +7,7 @@ export const TYPE_FILTERS = [
   ["transfer", "Transfers"],
   ["bill_payment", "Bill Payments"],
   ["goal_contribution", "Goal Contributions"],
+  ["goal_refund", "Goal Refunds"],
 ]
 export const STATUS_FILTERS = ["completed", "pending", "failed", "reversed"]
 
@@ -16,9 +17,10 @@ export const TYPE_LABELS = {
   transfer: "Transfer",
   bill_payment: "Bill payment",
   goal_contribution: "Goal contribution",
+  goal_refund: "Goal refund",
 }
 
-const ICONS = { bill_payment: "bills", deposit: "plus", transfer: "transfer", goal_contribution: "goals" }
+const ICONS = { bill_payment: "bills", deposit: "plus", transfer: "transfer", goal_contribution: "goals", goal_refund: "goals" }
 export const txIcon = (type) => ICONS[type] ?? "card"
 
 export function filterTransactions(items, { type = "all", status = "all", search = "" } = {}) {

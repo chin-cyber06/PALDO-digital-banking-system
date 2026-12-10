@@ -9,7 +9,7 @@ const cap = (text = "") => text.charAt(0).toUpperCase() + text.slice(1)
 export function receiptFromTransaction(tx, { accountText = "Account" } = {}) {
   const d = tx.detail ?? {}
   const success = tx.status === "completed"
-  const lines = [[tx.type === "deposit" ? "To account" : "From account", accountText]]
+  const lines = [[tx.type === "deposit" || tx.type === "goal_refund" ? "To account" : "From account", accountText]]
 
   if (tx.type === "transfer") {
     lines.push(["Recipient", d.recipientName ?? "—"])
@@ -17,7 +17,7 @@ export function receiptFromTransaction(tx, { accountText = "Account" } = {}) {
     if (d.note) lines.push(["Note", d.note])
   } else if (tx.type === "bill_payment") {
     lines.push(["Biller", d.biller ?? tx.description], ["Account reference", d.accountReference ?? "—"])
-  } else if (tx.type === "goal_contribution") {
+  } else if (tx.type === "goal_contribution" || tx.type === "goal_refund") {
     lines.push(["Goal", d.goalName ?? tx.description])
   } else {
     lines.push(["Description", tx.description])

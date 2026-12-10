@@ -41,7 +41,7 @@ function askLogout() {
       <button type="button" class="desktop-nav-toggle" :aria-label="ui.sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'" :aria-expanded="!ui.sidebarCollapsed" @click="ui.toggleSidebar()">
         <AppIcon name="menu" />
       </button>
-      <NuxtLink to="/" class="mobile-logo" aria-label="PALDO home" style="text-decoration: none; color: inherit">
+      <NuxtLink :to="session.isAdmin ? '/admin' : '/'" class="mobile-logo" aria-label="PALDO home" style="text-decoration: none; color: inherit">
         <PaldoLogo icon /><strong>PALDO</strong>
       </NuxtLink>
     </div>
@@ -50,7 +50,7 @@ function askLogout() {
       <button type="button" class="icon-btn" :aria-label="prefs.isDark ? 'Switch to light mode' : 'Switch to dark mode'" @click="prefs.toggleTheme()">
         <AppIcon :name="prefs.isDark ? 'sun' : 'moon'" />
       </button>
-      <button type="button" class="icon-btn" :aria-label="notifications.unreadCount ? `Notifications, ${notifications.unreadCount} unread` : 'Notifications'" @click="notificationsOpen = true">
+      <button v-if="!session.isAdmin" type="button" class="icon-btn" :aria-label="notifications.unreadCount ? `Notifications, ${notifications.unreadCount} unread` : 'Notifications'" @click="notificationsOpen = true">
         <AppIcon name="bell" />
         <span v-if="notifications.unreadCount > 0" class="dot" />
       </button>
@@ -67,7 +67,7 @@ function askLogout() {
       </div>
     </div>
 
-    <NotificationPanel v-if="notificationsOpen" @close="notificationsOpen = false" />
+    <NotificationPanel v-if="notificationsOpen && !session.isAdmin" @close="notificationsOpen = false" />
     <BaseModal v-if="logoutOpen" title="Log out of PALDO?" @close="logoutOpen = false">
       <p>Are you sure you want to log out? You’ll need to sign in again to access your account.</p>
       <div class="modal-actions">

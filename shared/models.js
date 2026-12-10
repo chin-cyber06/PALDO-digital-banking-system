@@ -53,7 +53,7 @@ export {}
  */
 
 /**
- * @typedef {"deposit"|"withdrawal"|"transfer"|"bill_payment"|"goal_contribution"} TransactionType
+ * @typedef {"deposit"|"withdrawal"|"transfer"|"bill_payment"|"goal_contribution"|"goal_refund"} TransactionType
  * @typedef {"completed"|"pending"|"failed"|"reversed"} TransactionStatus
  *
  * @typedef {Object} Transaction

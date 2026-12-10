@@ -10,12 +10,13 @@ const KEY = "goals"
 export const readGoals = () => loadCollection(KEY, goalsSeed)
 export const writeGoals = (items) => saveCollection(KEY, items)
 
-// Saved amount = completed contributions (history and goals can never disagree).
+// Saved amount = completed contributions minus completed refunds (history and goals can never
+// disagree). A cancelled goal is refunded in full, so its saved amount drops to 0.
 // "completed" is derived: saved >= target (and the goal wasn't cancelled).
 export const withProgress = (goal) => {
   const savedAmount = readTransactions()
-    .filter((t) => t.type === "goal_contribution" && t.status === "completed" && t.detail?.goalId === goal.id)
-    .reduce((sum, t) => sum + t.amount, 0)
+    .filter((t) => (t.type === "goal_contribution" || t.type === "goal_refund") && t.status === "completed" && t.detail?.goalId === goal.id)
+    .reduce((sum, t) => sum + (t.type === "goal_refund" ? -t.amount : t.amount), 0)
   const status = goal.status === "cancelled" ? "cancelled" : savedAmount >= goal.targetAmount ? "completed" : "active"
   return { ...goal, savedAmount, status }
 }
@@ -56,9 +57,26 @@ export const goalsMock = {
     writeGoals(readGoals().map((goal) => (goal.id === id ? updated : goal)))
     return withProgress(updated)
   },
+  /**
+   * Cancels a goal and returns what was saved to the goal's linked account, as ONE step:
+   * if the refund can't be posted (e.g. the account is frozen) nothing changes and it throws.
+   * A goal that is already cancelled is rejected, so the refund can never be paid twice.
+   */
   async cancel(id) {
     await delay(400)
     const existing = find(id)
+    if (existing.status === "cancelled")
+      throw new ApiError({ status: 409, code: "GOAL_NOT_ACTIVE", message: "This goal is already cancelled." })
+    const current = withProgress(existing)
+    if (current.savedAmount > 0)
+      postTransaction({
+        accountId: existing.accountId,
+        type: "goal_refund",
+        direction: "credit",
+        amount: current.savedAmount,
+        description: `${existing.name} refund`,
+        detail: { goalName: existing.name, goalId: existing.id },
+      })
     const cancelled = { ...existing, status: "cancelled" }
     writeGoals(readGoals().map((goal) => (goal.id === id ? cancelled : goal)))
     return withProgress(cancelled)

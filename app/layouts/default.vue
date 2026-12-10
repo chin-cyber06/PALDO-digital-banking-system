@@ -2,13 +2,15 @@
 import { onMounted } from "vue"
 import { useNotificationsStore } from "~/stores/notifications"
 import { usePreferencesStore } from "~/stores/preferences"
+import { useSessionStore } from "~/stores/session"
 import { useUiStore } from "~/stores/ui"
 
 const ui = useUiStore()
 const notifications = useNotificationsStore()
 const prefs = usePreferencesStore()
+const session = useSessionStore()
 onMounted(() => {
-  notifications.fetchAll()
+  if (!session.isAdmin) notifications.fetchAll() // customer notifications only
   prefs.syncFromServer()
 })
 </script>
@@ -24,6 +26,6 @@ onMounted(() => {
       </main>
     </div>
     <MobileNav />
-    <TransactionDrawer />
+    <TransactionDrawer v-if="!session.isAdmin" />
   </div>
 </template>

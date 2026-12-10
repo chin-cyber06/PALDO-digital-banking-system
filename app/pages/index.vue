@@ -8,6 +8,12 @@ import { useUiStore } from "~/stores/ui"
 import { useT } from "~/composables/useT.js"
 import { greetingKey } from "~/utils/format.js"
 
+// Admin accounts have no customer data: send them to the Admin Dashboard instead of
+// calling the customer accounts/transactions/goals endpoints (which fail for admins).
+definePageMeta({
+  middleware: [() => (useSessionStore().isAdmin ? navigateTo("/admin") : undefined)],
+})
+
 const session = useSessionStore()
 const accounts = useAccountsStore()
 const transactions = useTransactionsStore()
@@ -16,7 +22,7 @@ const ui = useUiStore()
 const t = useT()
 const accountFilter = ref("all")
 
-const load = () => Promise.all([accounts.fetchAll(), transactions.fetchAll(), goals.fetchAll()])
+const load = () => (session.isAdmin ? Promise.resolve() : Promise.all([accounts.fetchAll(), transactions.fetchAll(), goals.fetchAll()]))
 onMounted(load)
 
 const today = new Date().toLocaleDateString("en-PH", { weekday: "long", month: "long", day: "numeric" })

@@ -45,11 +45,16 @@ export const usePreferencesStore = defineStore("preferences", {
       root.style.colorScheme = this.isDark ? "dark" : "light"
       root.lang = this.language
     },
-    /** After login: the account's saved choices win (null = never set, keep the local one). */
+    /**
+     * After login / session restore. THEME: the theme on screen always wins and is saved to the
+     * account (a server value must never flip the screen right after login, and a theme picked
+     * on the login page could not be saved before signing in). Language and balance visibility:
+     * the account's saved choices win (null = never set, keep the local one).
+     */
     async syncFromServer() {
       try {
         const saved = await services.settings.getUserSettings()
-        if (saved.theme) { this.themeMode = saved.theme === "dark" ? "dark" : "light"; write(STORAGE_KEYS.theme, this.themeMode) }
+        if (saved.theme !== this.themeMode) this.push()
         if (saved.language) { this.language = saved.language === "fil" ? "fil" : "en"; write(STORAGE_KEYS.language, this.language) }
         if (saved.balanceHidden !== null) { this.balanceHidden = Boolean(saved.balanceHidden); write(STORAGE_KEYS.balanceHidden, this.balanceHidden) }
         this.applyToDocument()

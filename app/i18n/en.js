@@ -1,7 +1,7 @@
 // English dictionary. Keep keys identical in fil.js (a test checks parity).
 export default {
   "nav.home": "Home", "nav.accounts": "Accounts", "nav.transfer": "Transfer", "nav.bills": "Bills",
-  "nav.goals": "Savings", "nav.history": "History", "nav.profile": "Profile", "nav.admin": "Admin Dashboard",
+  "nav.goals": "Savings", "nav.history": "History", "nav.profile": "Profile", "nav.admin": "Admin Dashboard", "nav.adminBillers": "Billers", "nav.adminCategories": "Categories",
   "menu.profile": "Profile", "menu.logout": "Log out",
   "greeting.morning": "Good morning", "greeting.afternoon": "Good afternoon", "greeting.evening": "Good evening",
   "dashboard.subtitle": "Here’s what’s happening with your money.",

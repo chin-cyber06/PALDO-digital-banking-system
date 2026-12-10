@@ -20,6 +20,7 @@ const detailId = ref(null)
 const contributeId = ref(null)
 const cancelId = ref(null)
 const cancelling = ref(false)
+const cancelError = ref("")
 const celebrating = ref(null)
 
 onMounted(async () => {
@@ -41,6 +42,7 @@ const firstLoad = computed(() => !goals.items.length && !["success", "error"].in
 const detailGoal = computed(() => goals.byId(detailId.value))
 const contributeGoal = computed(() => goals.byId(contributeId.value))
 const cancelGoal = computed(() => goals.byId(cancelId.value))
+const cancelAccount = computed(() => accounts.byId(cancelGoal.value?.accountId))
 
 function openForm(goal = null) {
   editing.value = goal
@@ -55,14 +57,25 @@ function onContributed({ goal, completed, amount }) {
   ui.notify(`${formatMoney(amount)} added to ${goal?.name ?? "your goal"}`)
   if (completed) celebrating.value = goal
 }
+function openCancel(id) {
+  cancelError.value = ""
+  cancelId.value = id
+}
+function closeCancel() {
+  if (!cancelling.value) cancelId.value = null // can't dismiss while the request is running
+}
 async function confirmCancel() {
+  if (cancelling.value || !cancelGoal.value) return // duplicate submission guard
   cancelling.value = true
+  cancelError.value = ""
   try {
-    await goals.cancel(cancelId.value)
+    const result = await goals.cancel(cancelId.value)
+    if (!result) return
     cancelId.value = null
-    ui.notify("Goal cancelled")
+    ui.notify(result.refundedAmount > 0 ? `Goal cancelled. ${formatMoney(result.refundedAmount)} returned to your account.` : "Goal cancelled")
   } catch (error) {
-    ui.notifyError(error.message)
+    cancelError.value = error.message || "We couldn't cancel this goal. Please try again."
+    ui.notifyError(cancelError.value)
   } finally {
     cancelling.value = false
   }
@@ -108,15 +121,9 @@ async function confirmCancel() {
     </template>
 
     <GoalFormModal v-if="formOpen" :goal="editing" @close="formOpen = false" @saved="onSaved" />
-    <GoalDetailModal v-if="detailGoal" :goal="detailGoal" @close="detailId = null" @edit="openForm(detailGoal); detailId = null" @contribute="contributeId = detailGoal.id; detailId = null" @cancel="cancelId = detailGoal.id; detailId = null" />
+    <GoalDetailModal v-if="detailGoal" :goal="detailGoal" @close="detailId = null" @edit="openForm(detailGoal); detailId = null" @contribute="contributeId = detailGoal.id; detailId = null" @cancel="openCancel(detailGoal.id); detailId = null" />
     <ContributeModal v-if="contributeGoal" :goal="contributeGoal" @close="contributeId = null" @done="onContributed" />
-    <BaseModal v-if="cancelGoal" title="Cancel savings goal?" @close="cancelId = null">
-      <p>“{{ cancelGoal.name }}” will be marked as cancelled and can’t receive new money. Its contribution history is kept, and money you already added is not returned to your account automatically.</p>
-      <div class="modal-actions">
-        <BaseButton variant="secondary" @click="cancelId = null">Keep goal</BaseButton>
-        <BaseButton variant="danger" :loading="cancelling" @click="confirmCancel">Cancel goal</BaseButton>
-      </div>
-    </BaseModal>
+    <GoalCancelModal v-if="cancelGoal" :goal="cancelGoal" :account="cancelAccount" :loading="cancelling" :error="cancelError" :disabled="!ui.online" @close="closeCancel" @confirm="confirmCancel" />
     <GoalCelebration v-if="celebrating" :goal="celebrating" @close="celebrating = null" />
   </div>
 </template>

@@ -70,9 +70,37 @@ await assert.rejects(() => services.goals.contribute({ goalId: g.id, accountId: 
 await assert.rejects(() => services.goals.contribute({ goalId: g.id, accountId: "acc-checking", amount: 999999999, idempotencyKey: "g5" }), code("INSUFFICIENT_FUNDS"))
 await assert.rejects(() => services.goals.contribute({ goalId: g.id, accountId: "acc-savings", amount: 0, idempotencyKey: "g6" }), code("INVALID_AMOUNT"))
 // cancel keeps history; no more contributions
+const checkingBefore = (await acct("acc-checking")).balance
+const savingsBefore = (await acct("acc-savings")).balance
 const cancelled = await services.goals.cancel(g.id)
-assert.equal(cancelled.status, "cancelled"); assert.equal(cancelled.savedAmount, 600000, "contribution history kept")
+assert.equal(cancelled.status, "cancelled"); assert.equal(cancelled.savedAmount, 0, "saved money was refunded")
+// refund goes to the goal's linked account (acc-checking), not the account that funded the contributions
+assert.equal((await acct("acc-checking")).balance, checkingBefore + 600000, "refund credited to the goal's account")
+assert.equal((await acct("acc-savings")).balance, savingsBefore, "other accounts untouched")
+const refunds = (await services.transactions.list()).filter(t => t.type === "goal_refund" && t.detail.goalId === g.id)
+assert.equal(refunds.length, 1); assert.equal(refunds[0].direction, "credit"); assert.equal(refunds[0].amount, 600000); assert.equal(refunds[0].accountId, "acc-checking")
+assert.equal(refunds[0].balanceAfter, checkingBefore + 600000)
+assert.equal((await services.transactions.list()).filter(t => t.type === "goal_contribution" && t.detail.goalId === g.id).length, 2, "contribution history kept")
+// a second cancel (double click / retry) is rejected and never pays twice
+await assert.rejects(() => services.goals.cancel(g.id), code("GOAL_NOT_ACTIVE", 409))
+assert.equal((await acct("acc-checking")).balance, checkingBefore + 600000, "no second refund")
+assert.equal((await services.transactions.list()).filter(t => t.type === "goal_refund" && t.detail.goalId === g.id).length, 1)
 await assert.rejects(() => services.goals.contribute({ goalId: g.id, accountId: "acc-savings", amount: 100, idempotencyKey: "g7" }), code("GOAL_NOT_ACTIVE"))
+// zero-savings goal: cancels with no refund transaction and no balance change
+const zero = await services.goals.create({ name: "Empty goal", accountId: "acc-savings", targetAmount: 100000, targetDate: "2027-05-01" })
+const zeroBefore = (await acct("acc-savings")).balance; const txCount = (await services.transactions.list()).length
+const zeroCancelled = await services.goals.cancel(zero.id)
+assert.equal(zeroCancelled.status, "cancelled"); assert.equal(zeroCancelled.savedAmount, 0)
+assert.equal((await acct("acc-savings")).balance, zeroBefore); assert.equal((await services.transactions.list()).length, txCount)
+// failed cancel: refund can't be posted to a frozen account -> goal stays active, nothing changes
+const stuck = await services.goals.create({ name: "Frozen target", accountId: "acc-savings", targetAmount: 900000, targetDate: "2027-05-01" })
+await services.goals.contribute({ goalId: stuck.id, accountId: "acc-savings", amount: 150000, idempotencyKey: "f1" })
+await services.goals.update(stuck.id, { name: "Frozen target", accountId: "acc-frozen", targetAmount: 900000, targetDate: "2027-05-01" })
+const frozenBefore = (await acct("acc-frozen")).balance; const txBefore = (await services.transactions.list()).length
+await assert.rejects(() => services.goals.cancel(stuck.id), code("ACCOUNT_NOT_ACTIVE"))
+assert.equal((await services.goals.list()).find(x => x.id === stuck.id).status, "active", "failed cancel leaves goal active")
+assert.equal((await acct("acc-frozen")).balance, frozenBefore); assert.equal((await services.transactions.list()).length, txBefore)
+await assert.rejects(() => services.goals.cancel("nope"), code("GOAL_NOT_FOUND", 404))
 // seeded Laptop Fund unaffected, and ledger shows the contributions
 assert.equal((await services.goals.list()).find(x => x.id === "goal-laptop").savedAmount, saved0)
 const hist = (await services.transactions.list()).filter(t => t.type === "goal_contribution" && t.detail.goalId === g.id)

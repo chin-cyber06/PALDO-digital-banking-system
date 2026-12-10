@@ -14,10 +14,11 @@ const settings = useSettingsStore()
 const logout = useLogout()
 const t = useT()
 
+const customerOnlyTabs = ["accounts", "notifications"] // balances and transaction alerts: not for admins
 const tabs = [
   ["profile", "user"], ["accounts", "card"], ["notifications", "bell"],
   ["security", "settings"], ["preferences", "moon"], ["about", "more"],
-]
+].filter(([key]) => !(session.isAdmin && customerOnlyTabs.includes(key)))
 // resolveComponent() needs literal names so Nuxt can find (and lazy-load) each tab
 const components = {
   profile: resolveComponent("ProfileTab"),
@@ -37,7 +38,7 @@ const current = computed(() => components[tab.value])
 
 onMounted(() => {
   settings.fetchAll()
-  if (!accounts.items.length) accounts.fetchAll()
+  if (!session.isAdmin && !accounts.items.length) accounts.fetchAll()
 })
 
 function open(key) {

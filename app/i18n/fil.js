@@ -1,7 +1,7 @@
 // Filipino dictionary. Best-effort translations: have a native speaker review before launch.
 export default {
   "nav.home": "Home", "nav.accounts": "Mga Account", "nav.transfer": "Ilipat", "nav.bills": "Mga Bayarin",
-  "nav.goals": "Ipon", "nav.history": "Kasaysayan", "nav.profile": "Profile", "nav.admin": "Admin Dashboard",
+  "nav.goals": "Ipon", "nav.history": "Kasaysayan", "nav.profile": "Profile", "nav.admin": "Admin Dashboard", "nav.adminBillers": "Mga Biller", "nav.adminCategories": "Mga Kategorya",
   "menu.profile": "Profile", "menu.logout": "Mag-log out",
   "greeting.morning": "Magandang umaga", "greeting.afternoon": "Magandang hapon", "greeting.evening": "Magandang gabi",
   "dashboard.subtitle": "Narito ang nangyayari sa iyong pera.",
