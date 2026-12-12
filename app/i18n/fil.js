@@ -18,7 +18,7 @@ export default {
   "profile.memberSince": "Miyembro mula {date}",
   "field.fullName": "Buong pangalan", "field.username": "Username", "field.email": "Email", "field.phone": "Telepono",
   "field.dob": "Petsa ng kapanganakan", "field.address": "Address",
-  "profile.usernameNote": "Hindi maaaring palitan ang iyong username.",
+  "profile.usernameNote": "Gumamit ng 4–20 letra o numero. Ito na ang gagamitin mo sa susunod na pag-sign in.", "profile.usernameSavedAs": "Na-update ang profile. Na-save ang username mo bilang “{name}”.", "profile.usernameDemo": "Hindi mapapalitan ang username sa demo mode.",
   "profile.save": "I-save ang mga pagbabago", "profile.saved": "Matagumpay na na-update ang profile",
 
   "accounts.title": "Impormasyon ng account", "accounts.updated": "Na-update noong {date}",

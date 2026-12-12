@@ -57,9 +57,9 @@ function open(key) {
     <div class="settings-layout">
       <BaseCard class="settings-nav">
         <div class="profile-mini">
-          <div role="img" :aria-label="`${session.user.fullName} initials`">{{ getInitials(session.user.fullName) }}</div>
-          <strong>{{ session.user.fullName }}</strong>
-          <small>{{ session.user.email }}</small>
+          <div role="img" :aria-label="`${session.user?.fullName ?? ''} initials`">{{ getInitials(session.user?.fullName) }}</div>
+          <strong>{{ session.user?.fullName }}</strong>
+          <small>{{ session.user?.email }}</small>
         </div>
         <button v-for="([key, icon], index) in tabs" :key="key" type="button" class="settings-tab" :class="{ active: tab === key, first: index === 0, last: index === tabs.length - 1 }" :aria-current="tab === key ? 'page' : undefined" @click="open(key)">
           <AppIcon :name="icon" />

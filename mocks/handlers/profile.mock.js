@@ -13,11 +13,17 @@ const me = () => {
 }
 
 export const profileMock = {
-  /** Username cannot change (it is the sign-in identity); everything else can. */
+  /**
+   * Demo mode cannot rename a user (the mock keys its data, sessions and password hashes by
+   * username), so a username change is refused with a clear error instead of pretending to save.
+   * Everything else can be edited. With a real backend this is handled by PATCH /me.
+   */
   async update(patch) {
     await delay(500)
     const record = me()
     const fields = {}
+    if (patch.username !== undefined && patch.username !== record.username)
+      fields.username = "Changing the username isn’t available in demo mode."
     const fullName = String(patch.fullName ?? "").trim()
     const email = String(patch.email ?? "").trim()
     const phone = String(patch.phone ?? "").trim()

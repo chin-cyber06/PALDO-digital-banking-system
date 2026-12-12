@@ -1,9 +1,10 @@
 import { z } from "zod"
 import { FIELD_LIMITS } from "~~/shared/constants.js"
 import { emailSchema } from "./common.js"
-import { STRONG_PASSWORD, isAdult } from "./auth.js"
+import { STRONG_PASSWORD, isAdult, usernameSchema } from "./auth.js"
 
 export const profileSchema = z.object({
+  username: usernameSchema,
   fullName: z.string().trim().min(1, "Full name is required.").max(FIELD_LIMITS.fullName, `Full name can be up to ${FIELD_LIMITS.fullName} characters.`),
   email: emailSchema,
   phone: z.string().trim().min(1, "Phone number is required.").max(FIELD_LIMITS.phone, `Phone can be up to ${FIELD_LIMITS.phone} characters.`),

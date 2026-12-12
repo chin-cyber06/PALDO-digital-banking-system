@@ -32,10 +32,13 @@ export const loginSchema = z.object({
 
 export const forgotPasswordSchema = z.object({ email: emailSchema })
 
+// Shared by registration and Profile (username change): 4-20 letters or digits.
+export const usernameSchema = z.string().regex(/^[a-zA-Z0-9]{4,20}$/, "Use 4–20 letters or numbers.")
+
 export const registerSchema = z.object({
   fullName: z.string().trim().min(1, "Full name is required.").max(FIELD_LIMITS.fullName, `Full name can be up to ${FIELD_LIMITS.fullName} characters.`),
   email: emailSchema,
-  username: z.string().regex(/^[a-zA-Z0-9]{4,20}$/, "Use 4–20 letters or numbers."),
+  username: usernameSchema,
   phone: z.string().trim().min(1, "Phone number is required.").max(FIELD_LIMITS.phone, `Phone can be up to ${FIELD_LIMITS.phone} characters.`),
   dateOfBirth: z.string().min(1, "Date of birth is required.").refine(isAdult, "You must be at least 18 years old."),
   address: z.string().trim().max(200, "Address is too long.").optional(),

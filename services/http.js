@@ -19,11 +19,14 @@ function normalizeError(error) {
   if (error instanceof ApiError) return error
   const status = error?.response?.status ?? 0
   // Proposed error envelope: { error: { code, message, fields? } }
-  const body = error?.data?.error ?? error?.data ?? {}
+  // (A NestJS-style body has `error` as a plain string like "Conflict": that is not the envelope.)
+  const data = error?.data
+  const body = (data?.error && typeof data.error === "object" ? data.error : data) ?? {}
   return new ApiError({
     status,
     code: body.code || (status ? `HTTP_${status}` : "NETWORK_ERROR"),
-    message: body.message || (status ? "The request could not be completed." : "Can’t reach PALDO. Check your connection."),
+    // Some backends (e.g. NestJS validation) send `message` as a list of strings: show the first.
+    message: (Array.isArray(body.message) ? body.message[0] : body.message) || (status ? "The request could not be completed." : "Can’t reach PALDO. Check your connection."),
     fields: normalizeFields(body.fields),
   })
 }

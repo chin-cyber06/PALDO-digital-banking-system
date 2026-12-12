@@ -18,7 +18,7 @@ export default {
   "profile.memberSince": "Member since {date}",
   "field.fullName": "Full name", "field.username": "Username", "field.email": "Email", "field.phone": "Phone",
   "field.dob": "Date of birth", "field.address": "Address",
-  "profile.usernameNote": "Your username can’t be changed.",
+  "profile.usernameNote": "Use 4–20 letters or numbers. You’ll sign in with your new username next time.", "profile.usernameDemo": "The username can’t be changed in demo mode.",
   "profile.save": "Save changes", "profile.saved": "Profile updated successfully",
 
   "accounts.title": "Account information", "accounts.updated": "Updated {date}",
